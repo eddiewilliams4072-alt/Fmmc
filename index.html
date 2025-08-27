@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mortgage Assistance — Application</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Roboto',sans-serif}
+    body{background:#f7fbfd;color:#1f2937}
+    .container{max-width:880px;margin:40px auto;padding:20px}
+    .card{background:#ffffff;border-radius:14px;box-shadow:0 10px 30px rgba(16,24,40,.08);overflow:hidden;border:1px solid #e6eef9}
+    .header{background:#2563eb;color:#fff;padding:20px 24px}
+    .header h1{font-family:'Montserrat',sans-serif;font-size:20px;margin:0}
+    .content{padding:22px}
+    label{display:block;font-weight:700;margin-bottom:8px;color:#111827}
+    input[type="text"], input[type="tel"], input[type="email"], textarea, input[type="file"]{
+      width:100%;padding:12px 14px;border:1px solid #d1d5db;border-radius:10px;margin-bottom:14px;font-size:15px;
+    }
+    textarea{min-height:110px;resize:vertical}
+    .btn{display:inline-block;background:#16a34a;color:#fff;padding:12px 18px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+    .btn:hover{background:#15803d}
+    .hint{font-size:13px;color:#6b7280;margin-top:10px}
+    .msg{display:none;margin-top:14px;font-weight:700}
+    .msg.ok{color:#15803d}
+    .msg.err{color:#b91c1c}
+    @media (max-width:600px){ .container{padding:12px} .header h1{font-size:18px} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <div class="header">
+        <h1>Mortgage Assistance — Application</h1>
+      </div>
+
+      <div class="content">
+        <!-- IMPORTANT: Ensure your EmailJS template uses these variable names:
+             {{name}}, {{contact}}, {{email}}, {{monthly_payment}}, {{mortgage_company}},
+             {{months_behind}}, {{reason_hardship}}, and {{mortgage_statement}} for attachment -->
+        <form id="mortgageForm" enctype="multipart/form-data">
+          <label for="name">Full Name *</label>
+          <input id="name" name="name" type="text" placeholder="Jane Doe" required>
+
+          <label for="contact">Contact Number *</label>
+          <input id="contact" name="contact" type="tel" placeholder="+1 555 123 4567" pattern="[0-9+\-\s()]{8,20}" required>
+
+          <label for="email">Email Address *</label>
+          <input id="email" name="email" type="email" placeholder="jane@example.com" required>
+
+          <label for="monthly_payment">Monthly Mortgage Payment *</label>
+          <input id="monthly_payment" name="monthly_payment" type="text" placeholder="$1,658.48" required>
+
+          <label for="mortgage_company">Mortgage Company *</label>
+          <input id="mortgage_company" name="mortgage_company" type="text" placeholder="Your Servicer" required>
+
+          <label for="months_behind">How many months are you behind? *</label>
+          <input id="months_behind" name="months_behind" type="text" placeholder="e.g., 8" required>
+
+          <label for="reason_hardship">Reason for Hardship *</label>
+          <textarea id="reason_hardship" name="reason_hardship" placeholder="Brief explanation…" required></textarea>
+
+          <label for="mortgage_statement">Upload your mortgage statement so we can evaluate your qualification</label>
+          <input id="mortgage_statement" name="mortgage_statement" type="file" accept=".pdf,.jpg,.jpeg,.png">
+
+          <button class="btn" type="submit">Submit Application</button>
+
+          <p id="successMessage" class="msg ok">✅ Our team will reach out to you soon. Thank you for your patience!</p>
+          <p id="errorMessage" class="msg err">❌ Oops! Something went wrong. Please try again later.</p>
+        </form>
+
+        <p class="hint">Note: To receive the uploaded file as an attachment, enable "Allow file attachments" (or similar) in your EmailJS template settings.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- EmailJS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+  <script>
+    // Init EmailJS with your public key
+    (function(){ emailjs.init("Xb3XgneIWAQY_s5rj"); })();
+
+    const form = document.getElementById('mortgageForm');
+    const successMessage = document.getElementById('successMessage');
+    const errorMessage = document.getElementById('errorMessage');
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      successMessage.style.display = 'none';
+      errorMessage.style.display = 'none';
+
+      // disable submit button to prevent double sends
+      const submitBtn = form.querySelector('button[type="submit"]');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Sending...';
+
+      // sendForm(serviceID, templateID, formElement, publicKey)
+      emailjs.sendForm('service_ulro3bd', 'template_aplnv3e', this, 'Xb3XgneIWAQY_s5rj')
+        .then(function(response){
+          // success
+          successMessage.style.display = 'block';
+          form.reset();
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Application';
+          successMessage.scrollIntoView({behavior:'smooth', block:'center'});
+        }, function(err){
+          console.error('EmailJS error:', err);
+          errorMessage.style.display = 'block';
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Submit Application';
+          errorMessage.scrollIntoView({behavior:'smooth', block:'center'});
+        });
+    });
+  </script>
+</body>
+</html>
